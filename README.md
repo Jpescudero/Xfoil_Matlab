@@ -18,7 +18,9 @@ Technical Phase 1 foundation for an interactive 2D subsonic airfoil simulator on
 │   ├── airfoil_io.py                                 # NACA 4/5-digit + Selig/Lednicer .dat parser + web-contract wrapper
 │   ├── xfoil_runner.py                               # Reproducible XFOIL 6.99 headless runner & polar/CPWR/DUMP parsers
 │   ├── validate_mfoil_vs_xfoil.py                    # Nominal + alpha-sweep [-4°, 14°] validation against XFOIL 6.99
-│   └── generate_validation_cases.py                  # Reproducible generator for web_contract/validation_cases.json
+│   ├── generate_validation_cases.py                  # Reproducible generator for web_contract/validation_cases.json
+│   ├── thermal_bl.py                                 # 2D finite-volume thermal BL solver (const_temp & const_flux)
+│   └── validate_thermal_bl.py                        # Verification suite & plots (Blasius, Falkner–Skan, turb, airfoils)
 ├── data/
 │   ├── airfoils/
 │   │   └── clark_y.dat                               # Custom Selig .dat airfoil (Clark Y)
@@ -26,7 +28,10 @@ Technical Phase 1 foundation for an interactive 2D subsonic airfoil simulator on
 ├── validation_results/
 │   ├── nominal_cp_and_bl_comparison.png              # 6-panel nominal Cp & boundary-layer validation figure
 │   ├── polar_sweep_comparison.png                    # 4-panel alpha-sweep [-4°, 14°] validation figure
-│   └── validation_summary.json                       # Full machine-readable discrepancy metrics
+│   ├── validation_summary.json                       # Full machine-readable aerodynamic discrepancy metrics
+│   ├── thermal_bl_validation.png                     # 4-panel thermal BL verification figure
+│   ├── thermal_bl_naca4412_contours.png              # NACA 4412 2D temperature field (const Tw & const qw)
+│   └── thermal_validation_summary.json               # Full machine-readable thermal verification metrics
 ├── web_contract/
 │   ├── contract_spec.md                              # Input/output JSON schema & physical conventions for Jpescudero.github.io
 │   └── validation_cases.json                         # 5 converged mfoil golden cases (unit-test suite for web engine)
@@ -143,6 +148,73 @@ Full schema details and unit/sign conventions are specified in [**`web_contract/
 
 - **Inputs**: NACA 4/5-digit codes, raw `.dat` text (Selig or Lednicer format, auto-detected), or inline `(x, y)` coordinate arrays; plus `alpha_deg`, `Re`, `Ma`, `ncrit`, `npanel`, `viscous`.
 - **Outputs**: convergence status & residual norm, scalar coefficients (`CL`, `CD`, `CD_f`, `CD_p`, `Cm`, `x_tr_top`, `x_tr_bot`), paneled airfoil contour (`geometry.x`, `geometry.y`), and upper/lower surface arrays (`s`, `x`, `y`, `Cp`, `Cp_inviscid`, `Ue`, `delta_star`, `theta`, `Cf`, `H`, `Hk`, `Re_theta`, `regime`) ordered from stagnation point to trailing edge.
+
+---
+
+## Thermal Boundary-Layer Solver (`python/thermal_bl.py`)
+
+A coupled one-way 2D parabolic finite-volume energy solver built on top of `mfoil` that computes the **temperature field $T(s, n)$ mapped onto physical coordinates $(X, Y)$ around both airfoil surfaces**, together with $h(s)$, $Nu_s(s)$, $Nu_c(s)$, $St(s)$, $\delta_{T,99}(s)$, $\Delta_2(s)$, and either $q_w(s)$ or $T_w(s)$, for both wall boundary conditions:
+
+- **`thermal_bc="const_temp"`** — constant wall temperature $T_w$ [K]
+- **`thermal_bc="const_flux"`** — constant wall heat flux $q_w$ [W/m²]
+
+### Method & Scope
+- **Laminar region**: cached Falkner–Skan velocity family matched to `mfoil`'s local $(U_e, \theta, H_k)$, initialized at $s = 0$ with the exact **Hiemenz ($\beta = 1$) stagnation similarity solution**.
+- **Turbulent region**: composite Spalding inner law + Coles wake profile matched to `mfoil`'s $(U_e, C_f, \delta^*, \theta)$, using the smooth thickness relation $\delta = \theta H (H+1)/(H-1)$, Cebeci–Smith eddy viscosity $\nu_t$ (van Driest inner + Clauser/Klebanoff outer), and $Pr_t = 0.85$.
+- **Energy marching**: conservative discrete streamfunction cell-face mass fluxes with Patankar's power-law convection–diffusion scheme (strict M-matrix, unconditionally bounded, discrete energy conservation to machine precision `~1e-13–1e-12`).
+- **Fluid defaults**: ideal-gas air with Sutherland viscosity matching [`Jpescudero/Laminar-Thermal-Flat-Plate`](https://github.com/Jpescudero/Laminar-Thermal-Flat-Plate) ($T_\infty = 300\text{ K}$, $P_\infty = 101325\text{ Pa}$, $Pr = 0.708$).
+- **Limitations**: constant fluid properties (moderate $\Delta T$), one-way coupling to `mfoil`, optional adiabatic recovery edge temperature (`include_recovery=True` for higher Mach), and FLARE-like non-negative velocity clamping across separated/LSB stations (explicitly flagged in `warnings` and `separated_mask`, e.g. on NACA 4412 upper surface near $x/c \approx 0.58$).
+
+### Quick Usage
+
+```python
+import sys
+sys.path.insert(0, "python")
+
+from airfoil_io import solve_case
+from thermal_bl import solve_airfoil_thermal_bl
+
+aero = solve_case(
+    {"airfoil": {"type": "naca", "code": "4412"}, "alpha_deg": 3.0, "Re": 3e5, "Ma": 0.107},
+    base_dir=".",
+)
+
+# Constant wall temperature (Tw = 320 K)
+th_T = solve_airfoil_thermal_bl(aero, Re=3e5, chord_m=1.0, T_inf=300.0, thermal_bc="const_temp", T_wall=320.0)
+
+# Constant wall heat flux (qw = 500 W/m^2)
+th_q = solve_airfoil_thermal_bl(aero, Re=3e5, chord_m=1.0, T_inf=300.0, thermal_bc="const_flux", q_wall=500.0)
+print(th_T["summary"]["Q_total_W_per_m"], th_q["summary"]["T_wall_max_K"])
+```
+
+### Reproduce Verification & Plots
+
+```bash
+python3 python/validate_thermal_bl.py
+```
+
+#### Verification Summary
+
+| Benchmark | Case | Numerical | Reference | Error | Discrete Energy Err |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| Blasius (`const_temp`) | $Pr = 0.1 / 0.708 / 1.0 / 10.0$ | $Nu_s/\sqrt{Re_s}$ | Exact similarity | **0.24%–0.28%** | `1.6e-13 – 6.4e-12` |
+| Blasius (`const_flux`) | $Pr = 0.1 / 0.708 / 1.0 / 10.0$ | $Nu_s/\sqrt{Re_s}$ | Exact similarity | **0.00%–0.02%** | `4.8e-14 – 1.3e-12` |
+| Falkner–Skan (`const_temp`) | $\beta = -0.15, 0.0, 0.4, 1.0$ ($Pr=0.708$) | $Nu_s/\sqrt{Re_s}$ | Exact similarity | **0.01%–0.25%** | `1.6e-13 – 5.0e-13` |
+| Falkner–Skan (`const_flux`) | $\beta = -0.15, 0.0, 0.4, 1.0$ ($Pr=0.708$) | $Nu_s/\sqrt{Re_s}$ | Exact similarity | **0.01%–0.02%** | `7.5e-14 – 2.6e-13` |
+| Turbulent flat plate (`Re_L=1e7`) | `const_temp` / `const_flux` | $St_x$ | Reynolds–Colburn / Kays & Crawford | **1.2%–4.0%** vs RC (8.5%–9.5% vs KC) | `1.1e-14 – 6.8e-13` |
+| NACA 0012 symmetry ($\alpha=0^\circ$) | `const_temp` & `const_flux` | $\max|\Delta h|, \max|\Delta T_w|$ | Exact symmetry | **`0.00e+00`** | `6.2e-13 – 9.6e-13` |
+| NACA 4412 grid conv. (`n_eta`) | `80 / 120 / 160 / 220` vs `260` | Total $Q'$ | `459.41 W/m` | **0.32% → 0.014%** | `< 1e-12` |
+
+| Airfoil (`chord = 1 m, T_inf = 300 K`) | BC | $Q'_{\text{total}}$ [W/m] | $\overline{h}$ [W/(m²·K)] | $h_{\text{stag}}$ [W/(m²·K)] | $T_w$ range [K] |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| NACA 4412 ($\alpha=3^\circ, Re=3\times10^5, M=0.107$) | `const_temp` ($320\text{ K}$) | `459.7` | `11.23` | `64.77` | `320.0 – 320.0` |
+| NACA 4412 ($\alpha=3^\circ, Re=3\times10^5, M=0.107$) | `const_flux` ($500\text{ W/m}^2$) | `1023.6` | `13.41` | `64.77` | `307.6 – 393.4` |
+| Clark Y ($\alpha=4^\circ, Re=4\times10^5, M=0$) | `const_temp` ($320\text{ K}$) | `654.0` | `15.90` | `65.57` | `320.0 – 320.0` |
+| Clark Y ($\alpha=4^\circ, Re=4\times10^5, M=0$) | `const_flux` ($500\text{ W/m}^2$) | `1028.3` | `18.09` | `65.57` | `307.6 – 384.2` |
+
+![Thermal BL Verification](validation_results/thermal_bl_validation.png)
+
+![NACA 4412 Coupled Thermal Boundary Layer](validation_results/thermal_bl_naca4412_contours.png)
 
 ---
 
