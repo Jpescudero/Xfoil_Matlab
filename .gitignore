@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+:00.bl
+*.ps
+!Xfoil-Matlab/plot.ps
