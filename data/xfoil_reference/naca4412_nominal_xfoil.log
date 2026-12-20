@@ -1,0 +1,198 @@
+
+ ===================================================
+  XFOIL Version 6.99
+  Copyright (C) 2000   Mark Drela, Harold Youngren
+
+  This software comes with ABSOLUTELY NO WARRANTY,
+    subject to the GNU General Public License.
+
+  Caveat computor
+ ===================================================
+
+ File  xfoil.def  not found
+
+   QUIT    Exit program
+
+  .OPER    Direct operating point(s)
+  .MDES    Complex mapping design routine
+  .QDES    Surface speed design routine
+  .GDES    Geometry design routine
+
+   SAVE f  Write airfoil to labeled coordinate file
+   PSAV f  Write airfoil to plain coordinate file
+   ISAV f  Write airfoil to ISES coordinate file
+   MSAV f  Write airfoil to MSES coordinate file
+   REVE    Reverse written-airfoil node ordering
+   DELI i  Change written-airfoil file delimiters
+
+   LOAD f  Read buffer airfoil from coordinate file
+   NACA i  Set NACA 4,5-digit airfoil and buffer airfoil
+   INTE    Set buffer airfoil by interpolating two airfoils
+   NORM    Buffer airfoil normalization toggle
+   HALF    Halve the number of points in buffer airfoil
+   XYCM rr Change CM reference location, currently  0.25000 0.00000
+
+   BEND    Display structural properties of current airfoil
+
+   PCOP    Set current-airfoil panel nodes directly from buffer airfoil points
+   PANE    Set current-airfoil panel nodes ( 160 ) based on curvature
+  .PPAR    Show/change paneling
+
+  .PLOP    Plotting options
+
+   WDEF f  Write  current-settings file
+   RDEF f  Reread current-settings file
+   NAME s  Specify new airfoil name
+   NINC    Increment name version number
+
+   Z       Zoom    | (available in all menus)
+   U       Unzoom  | 
+
+ XFOIL   c>   Max thickness =     0.120032  at x =   0.297
+ Max camber    =     0.039999  at x =   0.403
+
+ Buffer airfoil set using 245 points
+
+ Blunt trailing edge.  Gap =  0.00252
+
+ Paneling parameters used...
+   Number of panel nodes       160
+   Panel bunching parameter    1.000
+   TE/LE panel density ratio   0.150
+   Refined-area/LE panel density ratio    0.200
+   Top    side refined area x/c limits  1.000 1.000
+   Bottom side refined area x/c limits  1.000 1.000
+
+ XFOIL   c>  
+ Blunt trailing edge.  Gap =  0.00252
+
+ Paneling parameters used...
+   Number of panel nodes       160
+   Panel bunching parameter    1.000
+   TE/LE panel density ratio   0.150
+   Refined-area/LE panel density ratio    0.200
+   Top    side refined area x/c limits  1.000 1.000
+   Bottom side refined area x/c limits  1.000 1.000
+
+ XFOIL   c>  
+.OPERi   c>  
+.OPERi   c>  
+ Xtr/c     =  1.0000    top    side
+ Xtr/c     =  1.0000    bottom side
+ NcritT    =    9.00   ( 0.070 % turb. level )
+ NcritB    =    9.00   ( 0.070 % turb. level )
+ Vacc      =  0.0100
+ WakeL/c   =   1.000
+
+ Klag  =  5.6000     Uxwt  =    1.00       Kdl =  0.9000
+ A     =  6.7000     B     =  0.7500       KCt = 0.01485
+ CtiniK=  1.8000     CtiniX=  3.3000
+
+..VPAR   c>  
+..VPAR   c>  
+.OPERi   c>  
+ M  =    0.0000
+ Re =  0.3000E+06
+
+.OPERv   c>  
+ Sonic Cp =    -58.70      Sonic Q/Qinf =     8.568
+
+
+.OPERv   c>  
+ Polar  1 newly created for accumulation
+ Airfoil archived with polar: NACA 4412                                       
+
+Enter  polar save filename  OR  <return> for no file   s>  
+ New polar save file available
+
+Enter  polar dump filename  OR  <return> for no file   s>  
+ Polar dump file will NOT be written
+
+ Polar accumulation enabled
+
+.OPERva   c>   Calculating unit vorticity distributions ...
+ Calculating wake trajectory ...
+ Calculating source influence matrix ...
+
+ Solving BL system ...
+
+ Initializing BL ...
+    side            1  ...
+ MRCHUE: Inverse mode at  48     Hk =   3.911
+ MRCHUE: Inverse mode at  49     Hk =   4.551
+ MRCHUE: Inverse mode at  50     Hk =   5.180
+ MRCHUE: Inverse mode at  51     Hk =   5.798
+ MRCHUE: Inverse mode at  52     Hk =   6.406
+ MRCHUE: Inverse mode at  53     Hk =   7.007
+ MRCHUE: Inverse mode at  54     Hk =   7.601
+ MRCHUE: Inverse mode at  55     Hk =   8.188
+ MRCHUE: Inverse mode at  56     Hk =   8.771
+ MRCHUE: Inverse mode at  57     Hk =   8.605
+ MRCHUE: Inverse mode at  58     Hk =   6.056
+ MRCHUE: Inverse mode at  59     Hk =   4.545
+ MRCHUE: Inverse mode at  60     Hk =   3.461
+ MRCHUE: Inverse mode at  87     Hk =   2.500
+    side            2  ...
+ MRCHUE: Inverse mode at  72     Hk =   3.800
+ MRCHUE: Inverse mode at  73     Hk =   4.086
+ MRCHUE: Inverse mode at  74     Hk =   4.328
+ MRCHUE: Inverse mode at  75     Hk =   4.503
+
+ Side 1  free  transition at x/c =  0.5341   57
+ Side 2 forced transition at x/c =  1.0000   75
+
+   1   rms: 0.1291E+00   max: -.9720E+00   T at   57  1   RLX: 0.514
+       a =  3.000      CL =  0.8780
+      Cm = -0.1173     CD =  0.01159   =>   CDf =  0.00680    CDp =  0.00479
+
+ MRCHDU: Convergence failed at  59  side 1    Res =  0.3249E+01
+ MRCHDU: Convergence failed at  60  side 1    Res =  0.8811E+01
+ MRCHDU: Convergence failed at  87  side 1    Res =  0.1124E+01
+ Side 1  free  transition at x/c =  0.5579   59
+ Side 2 forced transition at x/c =  1.0000   75
+
+   2   rms: 0.1844E+00   max: -.1210E+01   C at   75  2   RLX: 0.413
+       a =  3.000      CL =  0.8483
+      Cm = -0.1127     CD =  0.00776   =>   CDf =  0.00595    CDp =  0.00181
+
+ Side 1  free  transition at x/c =  0.5658   59
+ Side 2 forced transition at x/c =  1.0000   75
+
+   3   rms: 0.8226E-01   max: -.5336E+00   C at   75  2   RLX: 0.937
+       a =  3.000      CL =  0.8006
+      Cm = -0.1011     CD =  0.01010   =>   CDf =  0.00669    CDp =  0.00340
+
+ Side 1  free  transition at x/c =  0.5829   60
+ Side 2 forced transition at x/c =  1.0000   75
+
+   4   rms: 0.2565E-01   max: 0.3400E+00   C at   60  1
+       a =  3.000      CL =  0.8036
+      Cm = -0.1015     CD =  0.00991   =>   CDf =  0.00607    CDp =  0.00384
+
+ Side 1  free  transition at x/c =  0.5814   60
+ Side 2 forced transition at x/c =  1.0000   75
+
+   5   rms: 0.2843E-02   max: -.2886E-01   D at   62  1
+       a =  3.000      CL =  0.8041
+      Cm = -0.1016     CD =  0.00995   =>   CDf =  0.00615    CDp =  0.00380
+
+ Side 1  free  transition at x/c =  0.5800   60
+ Side 2 forced transition at x/c =  1.0000   75
+
+   6   rms: 0.7854E-04   max: -.7062E-03   D at   60  1
+       a =  3.000      CL =  0.8041
+      Cm = -0.1016     CD =  0.00995   =>   CDf =  0.00616    CDp =  0.00379
+      9.000    5.3317   0.009952   0.002858   0.003576   0.000718    0.5800     #
+
+ Point added to stored polar  1
+ Point written to save file  polar.txt                                       
+ Dump file unspecified or not available
+
+.OPERva   c>  
+.OPERva   c>  
+.OPERva   c>  
+ Polar accumulation disabled
+
+.OPERv   c>  
+ XFOIL   c>  
+--- STDERR ---
